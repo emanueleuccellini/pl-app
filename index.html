@@ -361,7 +361,7 @@ let syncMode = 'local';
 const LS_KEY = 'cassa-ledger-v2';
 const GH_KEY = 'cassa-github-v1';
 const DOCS = ['accounts','recurring','history','settings','ea'];
-const APP_VERSION = 'v03ce64e2g';
+const APP_VERSION = 'v03ce64e2h';
 
 const ghCfg = () => { try { return JSON.parse(localStorage.getItem(GH_KEY)||'null'); } catch(e){ return null; } };
 const setGhCfg = c => { try { if (c) localStorage.setItem(GH_KEY, JSON.stringify(c)); else localStorage.removeItem(GH_KEY); } catch(e){} };
@@ -558,7 +558,7 @@ const sameMoney = (a, b, tol=0.01, cap=25) => Math.sign(a)===Math.sign(b) && Mat
 const daysApart = (a, b) => Math.abs(parseISO(a) - parseISO(b)) / 86400000;
 const sameBucket = (a, b, cashNames) => { const x = String(a||'').toLowerCase(), y = String(b||'').toLowerCase(); return x===y || (cashNames.has(x) && cashNames.has(y)); };   // two cash accounts count as the same bucket
 function matchesReal(date, amount, acct, category){ const names = cashAccountNames(); const loose = c => category && c && category===c && category!=='Other';   // same category (payroll vs payroll, card payment vs card payment): allow the usual variance of a paycheck or a statement; otherwise stay tight
-  return allTx().some(x => x.source!=='plan' && sameBucket(x.account, acct, names) && (loose(x.category) ? sameMoney(x.amount, amount, 0.03, 1000) : sameMoney(x.amount, amount)) && daysApart(x.date, date) <= 4); }
+  return allTx().some(x => x.source!=='plan' && sameBucket(x.account, acct, names) && (loose(x.category) ? sameMoney(x.amount, amount, 0.10, 2500) : sameMoney(x.amount, amount)) && daysApart(x.date, date) <= 4); }
 function defaultCashAccount(){ const names = cashAccountNames(); const counts = {}; for (const x of allTx()){ const a = String(x.account||'').toLowerCase(); if (names.has(a)) counts[a] = (counts[a]||0)+1; } const best = Object.entries(counts).sort((a,b)=>b[1]-a[1])[0]?.[0]; return (state.accounts.find(a=>a.name.toLowerCase()===best) || state.accounts.find(a=>kindInfo(a.kind)[3]))?.name || ''; }
 function coverageDate(){ // latest real (imported/manual) movement on a cash account: the plan must not re-create what the statements already cover
   const names = cashAccountNames(); let d = null;
@@ -569,7 +569,7 @@ function reconcilePlanned(){
   // drop plan-booked rows that duplicate a real transaction on the same account (same sign, amount within 2%, within 4 days)
   const touched = new Set(); let removed = 0;
   const seenPlan = new Set(); const cov = coverageDate(); const freqOf = id => state.recurring.find(r=>r.id===id)?.freq;
-  for (const m of Object.keys(state.tx)){ const before = state.tx[m].length; state.tx[m] = state.tx[m].filter(x => { if (x.source!=='plan') return true; if (matchesReal(x.date, x.amount, x.account, x.category)) return false; if (cov && x.date <= cov && freqOf(x.planId) && freqOf(x.planId) !== 'once') return false; const k = (x.planId||x.desc)+'|'+x.date; if (seenPlan.has(k)) return false; seenPlan.add(k); return true; }); if (state.tx[m].length !== before){ touched.add('tx:'+m); removed += before - state.tx[m].length; } }
+  for (const m of Object.keys(state.tx)){ const before = state.tx[m].length; state.tx[m] = state.tx[m].filter(x => { if (x.source!=='plan') return true; if (matchesReal(x.date, x.amount, x.account, x.category)) return false; if (cov && x.date <= cov && ((freqOf(x.planId) && freqOf(x.planId) !== 'once') || (state.settings.openingDate && x.date > state.settings.openingDate))) return false;   /* inside the statement-covered period (after the opening balance) the statement is the truth: a planned one-off that never showed up did not happen */ const k = (x.planId||x.desc)+'|'+x.date; if (seenPlan.has(k)) return false; seenPlan.add(k); return true; }); if (state.tx[m].length !== before){ touched.add('tx:'+m); removed += before - state.tx[m].length; } }
   if (touched.size) save(...touched);
   return removed;
 }
