@@ -261,6 +261,32 @@ kbd{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:var(--sur
   .hide-sm{display:none}
 }
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+
+.bs-tot{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.bs-tot>div{background:var(--surface-2);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.bs-tot span{font-size:12px;color:var(--ink-3)} .bs-tot b{font-size:18px}
+.comp{display:flex;height:12px;border-radius:6px;overflow:hidden;gap:2px;margin:4px 0 8px} .comp span{display:block;min-width:2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--ink-2);margin:6px 0 4px} .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.bs-group{margin-top:16px} .bs-gh{display:flex;align-items:baseline;gap:10px;padding:0 2px 6px;border-bottom:1px solid var(--line-soft);margin-bottom:6px} .bs-gh h4{margin:0;font-size:14px} .bs-gh b{margin-left:auto;font-size:15px}
+.bs-row{display:grid;grid-template-columns:36px 1fr auto auto;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line-soft);border-left:4px solid var(--k);border-radius:10px;background:var(--surface);margin-bottom:6px}
+.bs-ic{width:36px;height:36px;border-radius:10px;background:color-mix(in srgb,var(--k) 16%,transparent);color:var(--k);display:grid;place-items:center;font-weight:700;font-size:15px}
+.bs-main{min-width:0} .bs-main .t{font-weight:600} .bs-main .s{font-size:12px;color:var(--ink-3);display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:2px}
+.kchip{background:color-mix(in srgb,var(--k) 14%,transparent);color:var(--k);padding:1px 7px;border-radius:999px;font-weight:600;font-size:11px}
+.bs-bar{height:5px;background:var(--surface-2);border-radius:3px;margin-top:7px;overflow:hidden;max-width:380px} .bs-bar i{display:block;height:100%;background:var(--k);border-radius:3px}
+.bs-amt{text-align:right} .bs-amt .num{font-weight:700;font-size:15px} .bs-amt .s{font-size:11px;color:var(--ink-3)}
+.chip.ghost{background:transparent;border:1px solid var(--line);color:var(--ink-3)}
+.plan-kpis{margin-bottom:12px} .plan-details summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:13px;margin-top:10px} .plan-details[open] summary{margin-bottom:8px} table.plan td,table.plan th{white-space:nowrap}
+@media (max-width:640px){ .bs-row{grid-template-columns:32px 1fr auto;gap:10px} .bs-row .rowbtns{grid-column:2/-1;justify-self:end} .bs-ic{width:32px;height:32px} .bs-tot b{font-size:15px} }
+
+.kpi.k{border-top:3px solid var(--k)}
+.cchip{display:inline-flex;align-items:center;gap:5px;padding:2px 8px 2px 6px;border-radius:99px;font-size:12px;font-weight:600;background:color-mix(in srgb,var(--k) 13%,transparent);color:color-mix(in srgb,var(--k) 80%,var(--ink));white-space:nowrap} .cchip i{width:7px;height:7px;border-radius:50%;background:var(--k)}
+.bar-row .fill{background:var(--k,var(--out))} .bar-row .lab .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--k);margin-right:7px;vertical-align:0}
+.bs-tot small{font-size:12px;color:var(--ink-2);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.bs-row.slim{padding:8px 10px;margin-bottom:6px} .plist{display:flex;flex-direction:column}
+table.weeks tr.past td{color:var(--ink-3)} .netbar{position:relative;width:90px;min-width:90px} .netbar::before{content:'';position:absolute;left:50%;top:20%;bottom:20%;border-left:1px solid var(--axis)} .netbar i{position:absolute;top:50%;height:8px;margin-top:-4px;border-radius:4px} .netbar i.p{left:50%;background:var(--good)} .netbar i.n{right:50%;background:var(--bad)}
+.balpill{display:inline-block;padding:2px 8px;border-radius:8px;font-weight:700;background:var(--surface-2)} .balpill.low{background:var(--warn-soft);color:var(--warn)} .balpill.neg{background:var(--bad-soft);color:var(--bad)}
+table.txt td .t{font-weight:500} .cdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--k);margin-right:8px;vertical-align:0} .show-sm{display:none}
+@media (max-width:640px){ .show-sm{display:inline} }
 </style>
 
 </head>
@@ -361,7 +387,7 @@ let syncMode = 'local';
 const LS_KEY = 'cassa-ledger-v2';
 const GH_KEY = 'cassa-github-v1';
 const DOCS = ['accounts','recurring','history','settings','ea'];
-const APP_VERSION = 'v03ce64e2h';
+const APP_VERSION = 'v03ce64e2j';
 
 const ghCfg = () => { try { return JSON.parse(localStorage.getItem(GH_KEY)||'null'); } catch(e){ return null; } };
 const setGhCfg = c => { try { if (c) localStorage.setItem(GH_KEY, JSON.stringify(c)); else localStorage.removeItem(GH_KEY); } catch(e){} };
@@ -701,7 +727,7 @@ function lineChart(points, {color='var(--bal)', label='', valueKey='v', zeroLine
 function categoryBars(entries, total){
   if (!entries.length) return '<div class="empty">No spending in this period</div>';
   const max = entries[0][1];
-  return entries.slice(0,10).map(([c,v]) => `<div class="bar-row"><span class="lab">${esc(c)}</span><div class="track"><div class="fill" style="width:${(v/max*100).toFixed(1)}%"></div></div><span class="num" style="text-align:right">${fmt(v)} <span class="muted small">${total?Math.round(v/total*100):0}%</span></span></div>`).join('');
+  return entries.slice(0,10).map(([c,v]) => `<div class="bar-row" style="--k:${catColor(c)}"><span class="lab"><i class="dot"></i>${esc(c)}</span><div class="track"><div class="fill" style="width:${(v/max*100).toFixed(1)}%"></div></div><span class="num" style="text-align:right">${fmt(v)} <span class="muted small">${total?Math.round(v/total*100):0}%</span></span></div>`).join('');
 }
 
 /* ---------------- navigation ---------------- */
@@ -742,6 +768,14 @@ function render(){
 function kpi(lbl, val, dl){ return `<div class="kpi"><div class="lbl">${lbl}</div><div class="val num">${val}</div><div class="dl">${dl||''}</div></div>`; }
 function deltaChip(cur, prev, inverse){ if (prev==null) return ''; const d=cur-prev; const cls = d===0?'flat':(d>0)!==!!inverse?'up':'down'; return `<span class="delta ${cls}">${d>0?'▲':d<0?'▼':'•'} ${fmt(Math.abs(d))}</span>`; }
 
+const CAT_COLOR = {'Housing':'#b8770a','Utilities':'#d9a21b','Groceries':'#1baf7a','Dining':'#e8572a','Transport':'#0f8b9d','Travel':'#2a78d6','Kids & School':'#c2417f','Pet':'#8a5a2b','Health':'#d63b55','Shopping':'#7a4fd1','Subscriptions':'#5b6ee1','Insurance':'#4b7f52','Taxes':'#6b6b6b','Gifts & Giving':'#e0457b','Personal':'#c88a1e','Cash':'#3f8f3f','Income':'#0a7d0a','Reimbursement':'#2aa3a3','Investment':'#4a3aa7','Transfer':'#7d8783','Other':'#9aa29e'};
+const catColor = c => CAT_COLOR[c] || '#9aa29e';
+const catChip = c => `<span class="cchip" style="--k:${catColor(c)}"><i></i>${esc(c||'Other')}</span>`;
+const kpiC = (lbl, val, dl, color) => `<div class="kpi k" style="--k:${color}"><div class="lbl">${lbl}</div><div class="val num">${val}</div><div class="dl">${dl||''}</div></div>`;
+const FREQ_SHORT = {weekly:'weekly', biweekly:'every 2 wks', semimonthly:'twice a month', monthly:'monthly', quarterly:'quarterly', yearly:'yearly', once:'one-off'};
+const monthlyEq = r => { const a=+r.amount||0; return {weekly:a*52/12, biweekly:a*26/12, semimonthly:a*2, monthly:a, quarterly:a/3, yearly:a/12, once:0}[r.freq] ?? a; };
+function nextDue(r){ const t = today(); const occ = occurrences(r, t, addDays(t, 400)); return occ.length ? iso(occ[0]) : null; }
+
 function renderOverview(){
   const nw = netWorth(); const pr = projection(); const t = today(); const mk = iso(t).slice(0,7); const mt = monthTotals(mk);
   const prevMonthKey = iso(addMonths(new Date(t.getFullYear(), t.getMonth(), 1), -1)).slice(0,7); const pm = monthTotals(prevMonthKey);
@@ -749,24 +783,24 @@ function renderOverview(){
   const w0 = pr.weeks[pr.currentIndex]; const dayOfMonth = t.getDate(); const daysInMonth = new Date(t.getFullYear(),t.getMonth()+1,0).getDate();
   const fut = pr.weeks.filter(w=>!w.past); const weeklyOut = fut.length ? sum(fut.map(w=>w.outflow))/fut.length : 0;
   const balPts = (pr.opening ? [{date: pr.opening.date, v: pr.opening.amount, label: fmtDate(pr.opening.date)}] : [{date: iso(t), v: pr.startBalance, label:'Today'}]).concat(pr.weeks.map(w=>({date:w.end, v:w.balance, sub:`${w.past?'Actual · ':''}In ${fmt(w.inflow)} · Out ${fmt(w.outflow)}`})));
+  const upcoming = pr.weeks.slice(pr.currentIndex, pr.currentIndex+3).flatMap(w=>w.rows).filter(r => !r.actual && parseISO(r.date) >= t && parseISO(r.date) <= addDays(t,14)).slice(0,8);
+  const cats = byCategory(state.tx[mk]||[]);
   return `
   <div class="page-head"><div><h1>Overview</h1><p>${t.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})}</p></div>
     <div class="actions"><button class="btn" data-act="addTx">+ Cost</button><button class="btn" data-act="importCsv">Import CSV</button><button class="btn primary" data-act="snapshot">Record net worth</button></div></div>
   <div class="kpis">
-    ${kpi('Net worth', fmt(nw.net), prevH ? deltaChip(nw.net, prevH.netWorth) + '<span>vs '+fmtDate(prevH.date)+'</span>' : '')}
-    ${kpi('Cash on hand', fmt(pr.startBalance), `<span>${state.accounts.filter(a=>kindInfo(a.kind)[3]).length} cash accounts</span>`)}
-    ${kpi('This week', `<span class="${(w0?w0.net:0)>=0?'pos':'neg'}">${fmtS(w0?w0.net:0)}</span>`, `<span>${fmt(w0?w0.inflow:0)} in · ${fmt(w0?w0.outflow:0)} out</span>`)}
-    ${kpi((state.settings.horizon||13)+'-week low', `<span class="${pr.low.balance<0?'neg':''}">${fmtS(pr.low.balance)}</span>`, `<span>${pr.low.start ? 'week of '+fmtDate(pr.low.start) : '—'}</span>`)}
+    ${kpiC('Net worth', fmt(nw.net), prevH ? deltaChip(nw.net, prevH.netWorth) + '<span>vs '+fmtDate(prevH.date)+'</span>' : '', 'var(--nw)')}
+    ${kpiC('Cash on hand', fmt(pr.startBalance), `<span>${state.accounts.filter(a=>kindInfo(a.kind)[3]).length} cash accounts</span>`, 'var(--bal)')}
+    ${kpiC('This week', `<span class="${(w0?w0.net:0)>=0?'pos':'neg'}">${fmtS(w0?w0.net:0)}</span>`, `<span>${fmt(w0?w0.inflow:0)} in · ${fmt(w0?w0.outflow:0)} out</span>`, 'var(--in)')}
+    ${kpiC((state.settings.horizon||13)+'-week low', `<span class="${pr.low.balance<0?'neg':''}">${fmtS(pr.low.balance)}</span>`, `<span>${pr.low.start ? 'week of '+fmtDate(pr.low.start) : '—'}</span>`, pr.low.balance<0?'var(--bad)':'var(--warn)')}
   </div>
   <div class="grid two">
-    <div class="card"><div class="card-head"><h3>Projected cash balance</h3><span class="hint">Cash accounts + planned inflows − planned outflows</span></div>
+    <div class="card"><div class="card-head"><h3>Projected cash balance</h3><span class="hint">cash accounts + planned inflows − planned outflows</span></div>
       <div class="chart">${lineChart(balPts,{color:'var(--bal)',label:'Projected cash balance over 13 weeks',zeroLine:true})}</div></div>
     <div class="card"><div class="card-head"><h3>${fmtMonth(mk)} so far</h3><span class="hint">day ${dayOfMonth} of ${daysInMonth}</span></div>
-      <div class="kpis" style="grid-template-columns:1fr 1fr;margin-bottom:12px">
-        <div class="kpi" style="padding:10px 12px"><div class="lbl">Spent</div><div class="val" style="font-size:22px">${fmt(mt.spend)}</div><div class="dl">${deltaChip(mt.spend, pm.spend, true)}<span class="hide-sm">vs last month</span></div></div>
-        <div class="kpi" style="padding:10px 12px"><div class="lbl">Income</div><div class="val" style="font-size:22px">${fmt(mt.income)}</div><div class="dl"><span>${mt.count} transactions</span></div></div>
-      </div>
-      ${categoryBars(byCategory(state.tx[mk]||[]).slice(0,6), mt.spend)}
+      <div class="bs-tot" style="grid-template-columns:1fr 1fr"><div><span>Spent</span><b class="num" style="color:var(--out)">${fmt(mt.spend)}</b><small>${deltaChip(mt.spend, pm.spend, true)} <span class="muted">vs ${fmtMonth(prevMonthKey)}</span></small></div><div><span>Income</span><b class="num pos">${fmt(mt.income)}</b><small class="muted">${mt.count} transactions</small></div></div>
+      ${cats.length ? `<div class="comp">${cats.slice(0,8).map(([c,v])=>`<span style="width:${(v/mt.spend*100).toFixed(2)}%;background:${catColor(c)}" data-tip="${esc(`<b>${c}</b>${fmt(v)} · ${(v/mt.spend*100).toFixed(0)}%`)}"></span>`).join('')}</div>` : ''}
+      ${categoryBars(cats.slice(0,6), mt.spend)}
     </div>
   </div>
   <div class="grid eq" style="margin-top:14px">
@@ -774,7 +808,7 @@ function renderOverview(){
       <div class="chart">${cashflowBars(pr.weeks.filter(w=>!w.past))}</div>
       <div class="small muted" style="margin-top:6px">Average planned outflow: <b class="num">${fmt(weeklyOut)}</b> per week</div></div>
     <div class="card"><div class="card-head"><h3>Coming up</h3><span class="hint">next 14 days</span></div>
-      <div class="list">${pr.weeks.slice(pr.currentIndex, pr.currentIndex+3).flatMap(w=>w.rows).filter(r => !r.actual && parseISO(r.date) >= t && parseISO(r.date) <= addDays(t,14)).slice(0,6).map(r=>`<div class="item"><div><div class="t">${esc(r.name)}</div><div class="s">${fmtDateY(r.date)} · ${esc(r.category||'')}</div></div><div class="amt num ${r.amount>0?'pos':''}">${fmtS(r.amount)}</div></div>`).join('') || '<div class="empty">Nothing scheduled in the next two weeks. Add recurring items under Cash flow.</div>'}</div></div>
+      <div class="plist">${upcoming.map(r=>`<div class="bs-row slim" style="--k:${r.amount>0?catColor('Income'):catColor(r.category)}"><div class="bs-ic">${esc((r.name.trim()[0]||'?').toUpperCase())}</div><div class="bs-main"><div class="t">${esc(r.name)}</div><div class="s"><span>${fmtDateY(r.date)}</span>${catChip(r.amount>0?'Income':r.category)}</div></div><div class="bs-amt"><div class="num ${r.amount>0?'pos':''}">${fmtS(r.amount)}</div><div class="s">${daysApart(iso(t), r.date)===0?'today':'in '+Math.round(daysApart(iso(t), r.date))+' days'}</div></div></div>`).join('') || '<div class="empty">Nothing scheduled in the next two weeks. Add recurring items under Cash flow.</div>'}</div></div>
   </div>`;
 }
 
@@ -782,28 +816,38 @@ function renderCashflow(){
   const pr = projection(); const t = today();
   const balPts = pr.opening ? [{date: pr.opening.date, v: pr.opening.amount, label: fmtDate(pr.opening.date)}].concat(pr.weeks.map(w=>({date:w.end, v:w.balance, sub: w.past?'actual':''}))) : [{date: iso(t), v: pr.startBalance, label:'Today'}].concat(pr.weeks.map(w=>({date:w.end, v:w.balance})));
   const inc = state.recurring.filter(r=>r.type==='income'), exp = state.recurring.filter(r=>r.type!=='income');
-  const monthly = r => { const a=+r.amount||0; return {weekly:a*52/12, biweekly:a*26/12, semimonthly:a*2, monthly:a, quarterly:a/3, yearly:a/12, once:0}[r.freq] ?? a; };
-  const mIn = sum(inc.filter(r=>r.active!==false).map(monthly)), mOut = sum(exp.filter(r=>r.active!==false).map(monthly));
-  const row = r => `<div class="item"><div><div class="t">${esc(r.name)} ${r.active===false?'<span class="chip">paused</span>':''}</div><div class="s">${esc(FREQS.find(f=>f[0]===r.freq)?.[1]||r.freq)}${r.freq==='once'&&r.anchor?' · '+fmtDateY(r.anchor):['monthly','quarterly','yearly'].includes(r.freq)?' · day '+(r.day||parseISO(r.anchor||iso(t)).getDate()):''}${r.until?' · until '+fmtDateY(r.until):''} · ${esc(r.category||'')}</div></div><div class="amt num ${r.type==='income'?'pos':''}">${r.type==='income'?'+':'−'}${fmt(r.amount)}</div><div class="rowbtns"><button title="Edit" data-act="editRec" data-id="${r.id}">Edit</button><button title="Delete" data-act="delRec" data-id="${r.id}">✕</button></div></div>`;
+  const mIn = sum(inc.filter(r=>r.active!==false).map(monthlyEq)), mOut = sum(exp.filter(r=>r.active!==false).map(monthlyEq));
+  const row = r => { const col = r.type==='income' ? catColor('Income') : catColor(r.category); const nd = r.active===false ? null : nextDue(r); const me = monthlyEq(r);
+    return `<div class="bs-row" style="--k:${col}${r.active===false?';opacity:.55':''}"><div class="bs-ic">${esc((r.name.trim()[0]||'?').toUpperCase())}</div>
+      <div class="bs-main"><div class="t">${esc(r.name)}${r.active===false?' <span class="chip">paused</span>':''}</div>
+        <div class="s"><span class="kchip">${FREQ_SHORT[r.freq]||esc(r.freq)}${['monthly','quarterly','yearly'].includes(r.freq)?' · day '+(r.day||parseISO(r.anchor||iso(t)).getDate()):''}</span>${catChip(r.type==='income'?(r.category||'Income'):(r.category||'Other'))}<span>${nd ? 'next '+fmtDateY(nd) : r.freq==='once' && r.anchor ? 'on '+fmtDateY(r.anchor) : ''}${r.until?' · until '+fmtDateY(r.until):''}</span></div></div>
+      <div class="bs-amt"><div class="num ${r.type==='income'?'pos':''}">${r.type==='income'?'+':'−'}${fmt(r.amount)}</div><div class="s num">${r.freq==='once' ? 'one-off' : '≈ '+fmt(me)+' / month'}</div></div>
+      <div class="rowbtns"><button title="Edit" data-act="editRec" data-id="${r.id}">Edit</button><button title="Delete" data-act="delRec" data-id="${r.id}">✕</button></div></div>`; };
+  const sortRec = list => list.slice().sort((a,b)=>{ if ((a.active===false)!==(b.active===false)) return a.active===false?1:-1; const ma=monthlyEq(a)||+a.amount, mb=monthlyEq(b)||+b.amount; return mb-ma; });
+  const recurringExp = exp.filter(r=>r.freq!=='once'), onceExp = exp.filter(r=>r.freq==='once').sort((a,b)=>String(a.anchor).localeCompare(String(b.anchor)));
+  const group = (title, hint, total, items, empty) => `<div class="bs-group"><div class="bs-gh"><h4>${title}</h4><span class="hint">${hint}</span><b class="num">${total}</b></div>${items.join('')||`<div class="empty">${empty}</div>`}</div>`;
+  const weeksFut = pr.weeks.filter(w=>!w.past); const maxAbs = Math.max(1, ...pr.weeks.map(w=>Math.abs(w.net)));
   return `
   <div class="page-head"><div><h1>Cash flow</h1><p>${today().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})}</p></div>
     <div class="actions"><button class="btn" data-act="opening">Opening balance</button><button class="btn" data-act="addRec" data-type="income">+ Income</button><button class="btn primary" data-act="addRec" data-type="expense">+ Expense</button></div></div>
   <div class="kpis">
-    ${kpi('Planned monthly in', fmt(mIn), '<span>recurring income</span>')}
-    ${kpi('Planned monthly out', fmt(mOut), '<span>recurring expenses</span>')}
-    ${kpi('Monthly net', `<span class="${mIn-mOut>=0?'pos':'neg'}">${fmtS(mIn-mOut)}</span>`, `<span>${mIn?Math.round((mIn-mOut)/mIn*100):0}% of income kept</span>`)}
-    ${kpi('Lowest projected cash', `<span class="${pr.low.balance<0?'neg':''}">${fmtS(pr.low.balance)}</span>`, `<span>${pr.low.start?'week of '+fmtDate(pr.low.start):'—'}</span>`)}
+    ${kpiC('Cash today', fmt(pr.startBalance), pr.opening ? `<span>from ${fmt(pr.opening.amount)} on ${fmtDate(pr.opening.date)}</span>` : '<span>cash accounts</span>', 'var(--bal)')}
+    ${kpiC('Planned monthly in', fmt(mIn), '<span>recurring income</span>', 'var(--in)')}
+    ${kpiC('Planned monthly out', fmt(mOut), `<span>recurring & placeholders · ${mIn?Math.round((mIn-mOut)/mIn*100):0}% of income kept</span>`, 'var(--out)')}
+    ${kpiC('Lowest projected cash', `<span class="${pr.low.balance<0?'neg':''}">${fmtS(pr.low.balance)}</span>`, `<span>${pr.low.start?'week of '+fmtDate(pr.low.start):'—'}</span>`, pr.low.balance<0?'var(--bad)':'var(--warn)')}
   </div>
   <div class="card" style="margin-bottom:14px"><div class="card-head"><h3>Projected cash balance</h3><div class="legend"><span><i class="line" style="background:var(--bal)"></i>End-of-week balance</span></div></div>
     <div class="chart">${lineChart(balPts,{color:'var(--bal)',label:'Projected cash balance',zeroLine:true})}</div></div>
-  <div class="card" style="margin-bottom:14px"><div class="card-head"><h3>Week by week</h3><span class="hint">Tap a week to see what's in it</span></div>
-    <div class="tbl-wrap"><table><thead><tr><th>Week</th><th class="r">In</th><th class="r">Out</th><th class="r">Net</th><th class="r">Balance</th></tr></thead><tbody>
-    ${pr.weeks.map(w=>`<tr class="${w.current?'now':''} ${w===pr.low&&w.balance<0?'low':''}" data-act="weekDetail" data-i="${w.i}" style="cursor:pointer${w.past?';color:var(--ink-3)':''}"><td>${fmtDate(w.start)} – ${fmtDate(w.end)}${w.current?' <span class="chip">now</span>':w.past?' <span class="chip src">actual</span>':''}</td><td class="r num pos">${w.inflow?fmt(w.inflow):'<span class="muted">—</span>'}</td><td class="r num">${w.outflow?fmt(w.outflow):'<span class="muted">—</span>'}</td><td class="r num ${w.net<0?'neg':'pos'}">${fmtS(w.net)}</td><td class="r num ${w.balance<0?'neg':''}"><b>${fmtS(w.balance)}</b></td></tr>`).join('')}
-    <tr class="tot"><td>Total</td><td class="r num">${fmt(sum(pr.weeks.map(w=>w.inflow)))}</td><td class="r num">${fmt(sum(pr.weeks.map(w=>w.outflow)))}</td><td class="r num">${fmtS(sum(pr.weeks.map(w=>w.net)))}</td><td class="r num">${pr.weeks.length?fmtS(pr.weeks[pr.weeks.length-1].balance):'—'}</td></tr>
+  <div class="card" style="margin-bottom:14px"><div class="card-head"><h3>Week by week</h3><span class="hint">tap a week to see what's in it</span></div>
+    <div class="tbl-wrap"><table class="weeks"><thead><tr><th>Week</th><th class="r">In</th><th class="r">Out</th><th class="r">Net</th><th class="hide-sm"></th><th class="r">Balance</th></tr></thead><tbody>
+    ${pr.weeks.map(w=>`<tr class="${w.current?'now':''} ${w===pr.low&&w.balance<0?'low':''} ${w.past?'past':''}" data-act="weekDetail" data-i="${w.i}" style="cursor:pointer"><td><b>${fmtDate(w.start)}</b> – ${fmtDate(w.end)}${w.current?' <span class="chip">now</span>':w.past?' <span class="chip src">actual</span>':''}</td><td class="r num pos">${w.inflow?fmt(w.inflow):'<span class="muted">—</span>'}</td><td class="r num" style="color:var(--out)">${w.outflow?fmt(w.outflow):'<span class="muted">—</span>'}</td><td class="r num ${w.net<0?'neg':'pos'}">${fmtS(w.net)}</td><td class="hide-sm netbar"><i class="${w.net<0?'n':'p'}" style="width:${(Math.abs(w.net)/maxAbs*50).toFixed(1)}%"></i></td><td class="r num"><span class="balpill ${w.balance<0?'neg':w===pr.low?'low':''}">${fmtS(w.balance)}</span></td></tr>`).join('')}
+    <tr class="tot"><td>Total</td><td class="r num">${fmt(sum(pr.weeks.map(w=>w.inflow)))}</td><td class="r num">${fmt(sum(pr.weeks.map(w=>w.outflow)))}</td><td class="r num">${fmtS(sum(pr.weeks.map(w=>w.net)))}</td><td class="hide-sm"></td><td class="r num">${pr.weeks.length?fmtS(pr.weeks[pr.weeks.length-1].balance):'—'}</td></tr>
     </tbody></table></div></div>
-  <div class="grid eq">
-    <div class="card"><div class="card-head"><h3>Income</h3><span class="hint">${inc.length} items</span></div><div class="list">${inc.map(row).join('')||'<div class="empty">No income yet. Add your salary and any other inflows.</div>'}</div></div>
-    <div class="card"><div class="card-head"><h3>Recurring & planned expenses</h3><span class="hint">${exp.length} items</span></div><div class="list">${exp.sort((a,b)=>(+b.amount)-(+a.amount)).map(row).join('')||'<div class="empty">No expenses yet. Add rent, tuition, card payments, one-off costs.</div>'}</div></div>
+  <div class="card"><div class="card-head"><h3>Plan</h3><span class="hint">income and expenses the projection is built on</span></div>
+    <div class="bs-tot"><div><span>Monthly in</span><b class="num pos">${fmt(mIn)}</b></div><div><span>Monthly out</span><b class="num" style="color:var(--out)">${fmt(mOut)}</b></div><div><span>Monthly net</span><b class="num ${mIn-mOut>=0?'pos':'neg'}">${fmtS(mIn-mOut)}</b></div></div>
+    ${group('Income', inc.length+' item'+(inc.length===1?'':'s'), '+'+fmt(mIn)+' / mo', sortRec(inc).map(row), 'No income yet. Add your salary and any other inflows.')}
+    ${group('Recurring expenses', recurringExp.length+' item'+(recurringExp.length===1?'':'s'), '−'+fmt(sum(recurringExp.filter(r=>r.active!==false).map(monthlyEq)))+' / mo', sortRec(recurringExp).map(row), 'No recurring expenses yet. Add rent, card payments, subscriptions.')}
+    ${group('One-off & planned', onceExp.length+' item'+(onceExp.length===1?'':'s'), '−'+fmt(sum(onceExp.filter(r=>r.active!==false && r.anchor >= iso(t)).map(r=>+r.amount||0)))+' ahead', onceExp.map(row), 'No one-off items. Add tuition instalments, deposits, trips.')}
   </div>`;
 }
 
@@ -817,25 +861,34 @@ function renderCosts(){
   const isMove = r => r.category==='Transfer' || r.category==='Investment';
   const base = rows;
   const spend = -sum(base.filter(r=>r.amount<0 && !isMove(r)).map(r=>r.amount));
-  const income = sum(base.filter(r=>r.amount>0 && !isMove(r)).map(r=>r.amount));
+  const income = sum(base.filter(r=>r.amount>0 && !isMove(r) && r.category==='Income').map(r=>r.amount));
   const transfers = sum(base.filter(isMove).map(r=>Math.abs(r.amount)));
   const refunds = sum(base.filter(r=>r.amount>0 && !isMove(r) && r.category!=='Income').map(r=>r.amount));
   const VIEWS = [['costs','Costs'],['income','Income & refunds'],['moves','Transfers & investing'],['all','Everything']];
   rows = rows.filter(r => costFilter.view==='costs' ? (r.amount<0 && !isMove(r)) : costFilter.view==='income' ? (r.amount>0 && !isMove(r)) : costFilter.view==='moves' ? isMove(r) : true);
   rows = rows.slice().sort((a,b)=>b.date.localeCompare(a.date));
-  // monthly trend (last 6 months)
   const trend = []; for (let i=5;i>=0;i--){ const k = iso(addMonths(new Date(t.getFullYear(),t.getMonth(),1),-i)).slice(0,7); trend.push({date:k+'-01', v: monthTotals(k).spend, label: new Date(+k.slice(0,4), +k.slice(5,7)-1, 1).toLocaleDateString('en-US',{month:'short'})}); }
+  const avg6 = sum(trend.slice(0,5).map(x=>x.v))/5; const cats = byCategory(base.filter(r=>r.amount<0 && !isMove(r)));
+  const periodLabel = costFilter.month==='all' ? 'all time' : fmtMonth(costFilter.month);
+  const prevKey = costFilter.month==='all' ? null : iso(addMonths(new Date(+costFilter.month.slice(0,4), +costFilter.month.slice(5,7)-1, 1), -1)).slice(0,7);
+  const prevSpend = prevKey ? monthTotals(prevKey).spend : null;
+  const byAcct = {}; for (const r of base.filter(r=>r.amount<0 && !isMove(r))) byAcct[r.account||'—'] = (byAcct[r.account||'—']||0) - r.amount;
   return `
   <div class="page-head"><div><h1>Costs</h1><p>${today().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})}</p></div>
     <div class="actions"><button class="btn" data-act="importCsv">Import CSV</button><button class="btn primary" data-act="addTx">+ Add transaction</button></div></div>
-  <div class="kpis three">
-    ${kpi('Spending', fmt(spend), `<span>${base.filter(r=>r.amount<0 && !isMove(r)).length} costs</span>`)}
-    ${kpi('Refunds', fmt(refunds), '<span>credits & reimbursements</span>')}
-    ${kpi('Transfers & investing', fmt(transfers), '<span>excluded from spending</span>')}
+  <div class="kpis">
+    ${kpiC('Spending · '+periodLabel, fmt(spend), prevSpend!=null ? deltaChip(spend, prevSpend, true)+`<span class="hide-sm">vs ${fmtMonth(prevKey)}</span>` : `<span>${base.filter(r=>r.amount<0 && !isMove(r)).length} costs</span>`, 'var(--out)')}
+    ${kpiC('Income', fmt(income), '<span>salary & other inflows</span>', 'var(--good)')}
+    ${kpiC('Refunds & credits', fmt(refunds), '<span>reimbursements, card credits</span>', catColor('Reimbursement'))}
+    ${kpiC('Transfers & investing', fmt(transfers), '<span>excluded from spending</span>', catColor('Investment'))}
   </div>
   <div class="grid two" style="margin-bottom:14px">
-    <div class="card"><div class="card-head"><h3>Monthly spending</h3><span class="hint">last 6 months</span></div><div class="chart">${lineChart(trend,{color:'var(--out)',label:'Monthly spending trend',zeroLine:true})}</div></div>
-    <div class="card"><div class="card-head"><h3>By category</h3><span class="hint">${costFilter.month==='all'?'all time':fmtMonth(costFilter.month)}</span></div>${categoryBars(byCategory(rows), spend)}</div>
+    <div class="card"><div class="card-head"><h3>Monthly spending</h3><span class="hint">last 6 months · avg ${fmt(avg6)} before this one</span></div><div class="chart">${lineChart(trend,{color:'var(--out)',label:'Monthly spending trend',zeroLine:true})}</div></div>
+    <div class="card"><div class="card-head"><h3>Where it went</h3><span class="hint">${periodLabel}</span></div>
+      ${cats.length ? `<div class="comp">${cats.slice(0,9).map(([c,v])=>`<span style="width:${(v/spend*100).toFixed(2)}%;background:${catColor(c)}" data-tip="${esc(`<b>${c}</b>${fmt(v)} · ${(v/spend*100).toFixed(0)}%`)}"></span>`).join('')}</div>` : ''}
+      ${categoryBars(cats, spend)}
+      ${Object.keys(byAcct).length>1 ? `<div class="legend" style="margin-top:10px">${Object.entries(byAcct).sort((a,b)=>b[1]-a[1]).map(([a,v])=>`<span><i style="background:${/amex|card/i.test(a)?'var(--out)':'var(--bal)'}"></i>${esc(a)} <b class="num">${fmt(v)}</b></span>`).join('')}</div>` : ''}
+    </div>
   </div>
   <div class="card">
     <div class="filters">
@@ -844,10 +897,73 @@ function renderCosts(){
       <select id="f-cat"><option value="">All categories</option>${CATEGORIES.map(c=>`<option ${c===costFilter.cat?'selected':''}>${c}</option>`).join('')}</select>
       <input id="f-q" type="search" placeholder="Search description" value="${esc(costFilter.q)}" style="flex:1;min-width:140px">
     </div>
-    <div class="tbl-wrap"><table><thead><tr><th>Date</th><th>Description</th><th class="hide-sm">Category</th><th class="r">Amount</th><th></th></tr></thead><tbody>
-    ${rows.slice(0,300).map(r=>`<tr><td class="num" style="white-space:nowrap">${fmtDate(r.date)}</td><td><div>${esc(r.desc)}</div><div class="small muted">${r.source&&r.source!=='manual'?'<span class="chip src">'+esc(r.source)+'</span> ':''}${esc(r.account||'')}</div></td><td class="hide-sm"><span class="chip">${esc(r.category)}</span></td><td class="r num ${r.amount>0?'pos':''}">${r.amount>0?'+':''}${fmt2(r.amount)}</td><td class="rowbtns"><button data-act="editTx" data-id="${r.id}">Edit</button><button data-act="delTx" data-id="${r.id}">✕</button></td></tr>`).join('') || `<tr><td colspan="5" class="empty">${costFilter.view==='costs'?'No costs match this filter.':'Nothing matches this filter.'} Import an Amex or Fidelity CSV, or add one by hand.</td></tr>`}
+    <div class="tbl-wrap"><table class="txt"><thead><tr><th>Date</th><th>Description</th><th class="hide-sm">Category</th><th class="r">Amount</th><th></th></tr></thead><tbody>
+    ${rows.slice(0,300).map(r=>`<tr style="--k:${catColor(r.amount>0 && r.category!=='Income' && !isMove(r) ? 'Reimbursement' : r.category)}"><td class="num" style="white-space:nowrap"><i class="cdot"></i>${fmtDate(r.date)}</td><td><div class="t">${esc(r.desc)}</div><div class="small muted">${r.source&&r.source!=='manual'?'<span class="chip src">'+esc(r.source)+'</span> ':''}${esc(r.account||'')}<span class="show-sm"> · ${esc(r.category)}</span></div></td><td class="hide-sm">${catChip(r.category)}</td><td class="r num ${r.amount>0?'pos':isMove(r)?'muted':''}"><b>${r.amount>0?'+':''}${fmt2(r.amount)}</b></td><td class="rowbtns"><button data-act="editTx" data-id="${r.id}">Edit</button><button data-act="delTx" data-id="${r.id}">✕</button></td></tr>`).join('') || `<tr><td colspan="5" class="empty">${costFilter.view==='costs'?'No costs match this filter.':'Nothing matches this filter.'} Import an Amex or Fidelity CSV, or add one by hand.</td></tr>`}
     ${rows.length>300?`<tr><td colspan="5" class="muted small">Showing the first 300 of ${rows.length}. Narrow the filters to see the rest.</td></tr>`:''}
     </tbody></table></div>
+  </div>`;
+}
+
+const KIND_COLOR = {checking:'#1baf7a', savings:'#0e9f8a', investment:'#2a78d6', retirement:'#6a5acd', property:'#b8770a', vehicle:'#0f8b9d', 'other-asset':'#7d8783', credit:'#eb6834', loan:'#c9302c', 'other-liability':'#a0527a'};
+const kindColor = k => KIND_COLOR[k] || '#7d8783';
+function balanceSheet(){
+  if (!state.accounts.length) return '<div class="card empty">No accounts yet. Add checking, savings, brokerage, retirement, credit cards and loans.</div>';
+  const nw = netWorth(); const assets = state.accounts.filter(a=>kindInfo(a.kind)[2]==='asset'), liabs = state.accounts.filter(a=>kindInfo(a.kind)[2]==='liability');
+  const totA = sum(assets.map(a=>+a.balance||0)) || 1, totL = sum(liabs.map(a=>+a.balance||0));
+  const byKind = {}; for (const a of assets) byKind[a.kind] = (byKind[a.kind]||0) + (+a.balance||0);
+  const comp = Object.entries(byKind).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
+  const bar = `<div class="comp">${comp.map(([k,v])=>`<span style="width:${(v/totA*100).toFixed(2)}%;background:${kindColor(k)}" data-tip="${esc(`<b>${kindInfo(k)[1]}</b>${fmt(v)} · ${(v/totA*100).toFixed(1)}% of assets`)}"></span>`).join('')}</div>
+    <div class="legend">${comp.map(([k,v])=>`<span><i style="background:${kindColor(k)}"></i>${esc(kindInfo(k)[1])} <b class="num">${(v/totA*100).toFixed(0)}%</b></span>`).join('')}</div>`;
+  const row = (a, sign) => { const v = +a.balance||0; const share = sign>0 ? v/totA : (totL ? v/totL : 0);
+    return `<div class="bs-row" style="--k:${kindColor(a.kind)}"><div class="bs-ic">${esc((a.name.trim()[0]||'?').toUpperCase())}</div>
+      <div class="bs-main"><div class="t">${esc(a.name)}</div><div class="s"><span class="kchip">${esc(kindInfo(a.kind)[1])}</span><span>updated ${a.updated?fmtDateY(a.updated):'—'}</span></div><div class="bs-bar"><i style="width:${Math.min(100,share*100).toFixed(1)}%"></i></div></div>
+      <div class="bs-amt"><div class="num ${sign<0?'neg':''}">${sign<0?'−':''}${fmt(v)}</div><div class="s num">${(share*100).toFixed(1)}% of ${sign>0?'assets':'debt'}</div></div>
+      <div class="rowbtns"><button data-act="editAcct" data-id="${a.id}">Edit</button><button data-act="delAcct" data-id="${a.id}">✕</button></div></div>`; };
+  const group = (title, kinds, sign, list) => { const items = kinds.flatMap(k=>list.filter(a=>a.kind===k)).sort((a,b)=>(+b.balance||0)-(+a.balance||0)); if (!items.length) return ''; const tot = sum(items.map(a=>+a.balance||0));
+    return `<div class="bs-group"><div class="bs-gh"><h4>${title}</h4><span class="hint">${items.length} account${items.length>1?'s':''}</span><b class="num ${sign<0?'neg':''}">${sign<0?'−':''}${fmt(tot)}</b></div>${items.map(a=>row(a,sign)).join('')}</div>`; };
+  return `<div class="card bs"><div class="card-head"><h3>Balance sheet</h3><span class="hint">what you own and what you owe</span></div>
+    <div class="bs-tot"><div><span>Assets</span><b class="num pos">${fmt(totA)}</b></div><div><span>Liabilities</span><b class="num neg">${totL?'−':''}${fmt(totL)}</b></div><div><span>Net worth</span><b class="num" style="color:var(--nw)">${fmt(nw.net)}</b></div></div>
+    ${bar}
+    ${group('Cash',['checking','savings'],1,assets)}${group('Investments',['investment'],1,assets)}${group('Retirement',['retirement'],1,assets)}${group('Property & other',['property','vehicle','other-asset'],1,assets)}
+    ${group('Credit cards',['credit'],-1,liabs)}${group('Loans & other liabilities',['loan','other-liability'],-1,liabs)}
+  </div>`;
+}
+const NWPLAN_GROUPS = [['Fidelity', /joint|529|ira|tod/i, '#2a78d6'], ['401(k)', /401k/i, '#6a5acd'], ['Italy & other', /alifond|arca|principal|webank/i, '#b8770a'], ['Credit cards', /amex/i, '#eb6834']];
+function nwPlanCard(){
+  const P = state.settings.nwPlan; if (!P || !Array.isArray(P.years) || !Array.isArray(P.rows)) return '';
+  const n = P.years.length; const rows = P.rows.filter(r=>!/^tot/i.test(r.name) && !/^var/i.test(r.name));
+  const grp = r => NWPLAN_GROUPS.find(g=>g[1].test(r.name)) || ['Other', null, '#7d8783'];
+  const names = [...NWPLAN_GROUPS.map(g=>g[0]), 'Other'];
+  const groups = names.map(nm => ({ name: nm, color: (NWPLAN_GROUPS.find(g=>g[0]===nm)||[0,0,'#7d8783'])[2], vals: P.years.map((_,i)=>sum(rows.filter(r=>grp(r)[0]===nm).map(r=>+r.values[i]||0))) })).filter(g=>g.vals.some(v=>v));
+  const tot = P.years.map((_,i)=>sum(rows.map(r=>+r.values[i]||0)));
+  const lab = P.labels||[]; const actIdx = lab.map((l,i)=>/act/i.test(l)?i:-1).filter(i=>i>=0); const lastAct = actIdx.length ? actIdx[actIdx.length-1] : 0;
+  const first = tot[lastAct], last = tot[n-1]; const yrs = P.years[n-1]-P.years[lastAct]; const cagr = yrs>0 && first>0 ? Math.pow(last/first, 1/yrs)-1 : 0;
+  const next = lastAct+1 < n ? tot[lastAct+1] : null;
+  const W = chartW(), H = 270, L = 56, R = 12, T = 22, B = 30; const pw = W-L-R, ph = H-T-B;
+  const maxPos = Math.max(...P.years.map((_,i)=>sum(groups.filter(g=>g.vals[i]>0).map(g=>g.vals[i])))); const minNeg = Math.min(0, ...P.years.map((_,i)=>sum(groups.filter(g=>g.vals[i]<0).map(g=>g.vals[i]))));
+  const ticks = niceTicks(0, maxPos*1.08, 5); const hi = ticks[ticks.length-1]; const lo = minNeg < 0 ? Math.min(minNeg*1.3, -hi*0.03) : 0; const y = v => T + ph - ((v-lo)/(hi-lo))*ph;
+  const gw = pw/n, bw = gw*0.64;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Net worth plan by year">`;
+  s += '<g class="grid">' + ticks.map(v=>`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"${v===0?' style="stroke:var(--axis)"':''}/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${fmtK(v)}</text>`).join('') + '</g>';
+  P.years.forEach((yr,i)=>{ const x0 = L + i*gw + (gw-bw)/2; let up = 0, dn = 0; const isAct = actIdx.includes(i);
+    for (const g of groups){ const v = g.vals[i]; if (!v) continue; let y0, y1; if (v>0){ y1 = y(up); up += v; y0 = y(up); } else { y0 = y(dn); dn += v; y1 = y(dn); }
+      s += `<rect x="${x0}" y="${y0.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0.5,y1-y0).toFixed(1)}" fill="${g.color}" opacity="${isAct?1:0.62}"/>`; }
+    if (gw >= 46 || i===n-1 || isAct) s += `<text x="${x0+bw/2}" y="${y(up)-6}" text-anchor="middle" style="fill:var(--ink);font-weight:600;font-size:11px">${fmtK(tot[i])}</text>`;
+    s += `<text x="${x0+bw/2}" y="${H-10}" text-anchor="middle"${isAct?' style="fill:var(--ink);font-weight:700"':''}>${String(yr).slice(2)}</text>`;
+    const tip = `<b>${yr} · ${isAct?'actual':'target'}</b>${fmt(tot[i])}` + groups.map(g=>`<div class=r><span>${g.name}</span><span>${fmtS(g.vals[i])}</span></div>`).join('') + (i>0?`<div class=r><span>vs ${P.years[i-1]}</span><span>${fmtS(tot[i]-tot[i-1])}</span></div>`:'');
+    s += `<rect class="hit" x="${L+i*gw}" y="${T}" width="${gw}" height="${ph}" data-tip="${esc(tip)}"/>`; });
+  s += '</svg>';
+  const legend = `<div class="legend">${groups.map(g=>`<span><i style="background:${g.color}"></i>${g.name}</span>`).join('')}<span class="muted">bold years are actuals; lighter bars are targets</span></div>`;
+  const table = `<div class="tbl-wrap"><table class="plan"><thead><tr><th>Year</th><th class="r">Net worth</th><th class="r">Change</th><th class="r hide-sm">%</th>${groups.map(g=>`<th class="r hide-sm">${g.name}</th>`).join('')}</tr></thead><tbody>${P.years.map((yr,i)=>{ const d = i ? tot[i]-tot[i-1] : null; const isAct = actIdx.includes(i); return `<tr class="${i===lastAct?'now':''}"><td>${yr} <span class="chip${isAct?'':' ghost'}">${isAct?'actual':'target'}</span></td><td class="r num"><b>${fmt(tot[i])}</b></td><td class="r num ${d==null?'muted':d>=0?'pos':'neg'}">${d==null?'—':fmtS(d)}</td><td class="r num hide-sm muted">${d==null||!tot[i-1]?'—':(d/tot[i-1]*100).toFixed(1)+'%'}</td>${groups.map(g=>`<td class="r num hide-sm">${fmtS(g.vals[i])}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div>`;
+  return `<div class="card plan-card" style="margin-bottom:14px"><div class="card-head"><h3>Net worth plan to ${P.years[n-1]}</h3><span class="hint">${P.note ? esc(P.note) : 'actuals through '+P.years[lastAct]+', targets after'}</span></div>
+    <div class="kpis plan-kpis">
+      ${kpi(P.years[lastAct]+' actual', fmt(first), `<span>year-end net worth</span>`)}
+      ${next!=null ? kpi(P.years[lastAct+1]+' target', fmt(next), deltaChip(next, first)+'<span>vs '+P.years[lastAct]+'</span>') : ''}
+      ${kpi(P.years[n-1]+' target', fmt(last), `<span class="delta up">▲ ${fmtS(last-first)}</span><span>${yrs} years</span>`)}
+      ${kpi('Growth per year', (cagr*100).toFixed(1)+'%', `<span>compound, ${P.years[lastAct]}→${P.years[n-1]}</span>`)}
+    </div>
+    <div class="chart">${s}</div>${legend}
+    <details class="plan-details"><summary>Year by year</summary>${table}</details>
   </div>`;
 }
 
@@ -874,10 +990,8 @@ function renderNetworth(){
       ${A.slice().reverse().map((a,i)=>{ const cur = A[A.length-1].netWorth; const vt = cur - a.netWorth; return `<tr class="${i===0?'now':''}"><td>${fmtDateY(a.date)}${i===0?' <span class="chip">now</span>':''}</td><td class="r num"><b>${fmt(a.netWorth)}</b></td><td class="r num ${a.delta==null?'muted':a.delta>=0?'pos':'neg'}">${a.delta==null?'—':fmtS(a.delta)+(a.pct!=null?' <span class="muted small">'+(a.pct*100).toFixed(1)+'%</span>':'')}</td><td class="r num hide-sm ${i===0?'muted':vt>=0?'pos':'neg'}">${i===0?'—':fmtS(vt)+' <span class="muted small">'+(a.netWorth?(vt/a.netWorth*100).toFixed(1):'0')+'%</span>'}</td></tr>`; }).join('') || '<tr><td colspan="4" class="empty">Record snapshots (or apply a history update) to see monthly steps.</td></tr>'}
       </tbody></table></div></div>
   </div>`; })()}
-  <div class="grid eq">
-    <div class="grid" style="align-content:start">${section('Cash',['checking','savings'],1)}${section('Investments',['investment','retirement'],1)}${section('Property & other assets',['property','vehicle','other-asset'],1)}</div>
-    <div class="grid" style="align-content:start">${section('Credit cards',['credit'],-1)}${section('Loans',['loan','other-liability'],-1)}${!state.accounts.length?'<div class="card empty">No accounts yet. Add checking, savings, brokerage, retirement, credit cards and loans.</div>':''}</div>
-  </div>`;
+  ${nwPlanCard()}
+  ${balanceSheet()}`;
 }
 
 function renderSettings(){
