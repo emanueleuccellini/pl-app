@@ -387,7 +387,7 @@ let syncMode = 'local';
 const LS_KEY = 'cassa-ledger-v2';
 const GH_KEY = 'cassa-github-v1';
 const DOCS = ['accounts','recurring','history','settings','ea'];
-const APP_VERSION = 'v03ce64e2j';
+const APP_VERSION = 'v03ce64e2k';
 
 const ghCfg = () => { try { return JSON.parse(localStorage.getItem(GH_KEY)||'null'); } catch(e){ return null; } };
 const setGhCfg = c => { try { if (c) localStorage.setItem(GH_KEY, JSON.stringify(c)); else localStorage.removeItem(GH_KEY); } catch(e){} };
@@ -967,6 +967,10 @@ function nwPlanCard(){
   </div>`;
 }
 
+function yearAgoPoint(){ if (!state.history.length) return null; const t = today(); const target = new Date(t.getFullYear()-1, t.getMonth(), t.getDate()); const ti = iso(target);
+  let best = null, bd = Infinity; for (const h of state.history){ const dd = Math.abs(parseISO(h.date) - target); if (dd < bd){ bd = dd; best = h; } }
+  return best ? {...best, exact: best.date === ti} : null; }
+
 function renderNetworth(){
   const nw = netWorth(); const groups = {}; for (const a of state.accounts) (groups[a.kind] ||= []).push(a);
   const pts = state.history.map(h=>({date:h.date, v:h.netWorth, sub: h.assets!=null ? `Assets ${fmt(h.assets)} · Liabilities ${fmt(h.liabilities)}` : ''}));
@@ -979,17 +983,11 @@ function renderNetworth(){
     ${kpi('Net worth', fmt(nw.net), prev ? deltaChip(nw.net, prev.netWorth)+'<span>vs '+fmtDate(prev.date)+'</span>' : '')}
     ${kpi('Assets', fmt(nw.assets), `<span>${state.accounts.filter(a=>kindInfo(a.kind)[2]==='asset').length} accounts</span>`)}
     ${kpi('Liabilities', `<span class="neg">${nw.liabilities?'−':''}${fmt(nw.liabilities)}</span>`, `<span>${state.accounts.filter(a=>kindInfo(a.kind)[2]==='liability').length} accounts</span>`)}
-    ${(() => { if (!first) return kpi('Since start','<span class="muted">—</span>',''); const d = nw.net - first.netWorth; const pct = first.netWorth ? d/first.netWorth*100 : 0; return kpi('Since '+fmtDateY(first.date), `<span class="${d>=0?'pos':'neg'}">${fmtS(d)}</span>`, `<span class="delta ${d>=0?'up':'down'}">${d>=0?'▲':'▼'} ${pct.toFixed(1)}%</span><span>from ${fmt(first.netWorth)}</span>`); })()}
+    ${(() => { const ya = yearAgoPoint(); if (!ya) return kpi('vs a year ago','<span class="muted">—</span>','<span>no history yet</span>'); const d = nw.net - ya.netWorth; const pct = ya.netWorth ? d/ya.netWorth*100 : 0; return kpi('vs '+fmtDateY(ya.date), `<span class="${d>=0?'pos':'neg'}">${fmtS(d)}</span>`, `<span class="delta ${d>=0?'up':'down'}">${d>=0?'▲':'▼'} ${pct.toFixed(1)}%</span><span>from ${fmt(ya.netWorth)}${ya.exact?'':' · closest to a year ago'}</span>`); })()}
   </div>
   ${(() => { const A = monthlyAnchors(); const dayN = today().getDate(); const sfx = dayN%10===1&&dayN!==11?'st':dayN%10===2&&dayN!==12?'nd':dayN%10===3&&dayN!==13?'rd':'th';
     return `<div class="card" style="margin-bottom:14px"><div class="card-head"><h3>Net worth over time</h3><span class="hint">${state.history.length} snapshots · dots mark the ${dayN}${sfx} of each month</span></div><div class="chart">${lineChart(pts,{color:'var(--nw)',label:'Net worth history',H:220, markers: A.map(a=>a.date)})}</div></div>
-  <div class="grid two" style="margin-bottom:14px">
-    <div class="card"><div class="card-head"><h3>Month over month</h3><span class="hint">change vs the previous ${dayN}${sfx}</span></div><div class="chart">${deltaBars(A.filter(a=>a.delta!=null))}</div></div>
-    <div class="card"><div class="card-head"><h3>Every ${dayN}${sfx}</h3><span class="hint">today vs each month</span></div>
-      <div class="tbl-wrap"><table><thead><tr><th>Date</th><th class="r">Net worth</th><th class="r">vs prior</th><th class="r hide-sm">vs today</th></tr></thead><tbody>
-      ${A.slice().reverse().map((a,i)=>{ const cur = A[A.length-1].netWorth; const vt = cur - a.netWorth; return `<tr class="${i===0?'now':''}"><td>${fmtDateY(a.date)}${i===0?' <span class="chip">now</span>':''}</td><td class="r num"><b>${fmt(a.netWorth)}</b></td><td class="r num ${a.delta==null?'muted':a.delta>=0?'pos':'neg'}">${a.delta==null?'—':fmtS(a.delta)+(a.pct!=null?' <span class="muted small">'+(a.pct*100).toFixed(1)+'%</span>':'')}</td><td class="r num hide-sm ${i===0?'muted':vt>=0?'pos':'neg'}">${i===0?'—':fmtS(vt)+' <span class="muted small">'+(a.netWorth?(vt/a.netWorth*100).toFixed(1):'0')+'%</span>'}</td></tr>`; }).join('') || '<tr><td colspan="4" class="empty">Record snapshots (or apply a history update) to see monthly steps.</td></tr>'}
-      </tbody></table></div></div>
-  </div>`; })()}
+  `; })()}
   ${nwPlanCard()}
   ${balanceSheet()}`;
 }
