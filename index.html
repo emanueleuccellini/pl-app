@@ -387,7 +387,7 @@ let syncMode = 'local';
 const LS_KEY = 'cassa-ledger-v2';
 const GH_KEY = 'cassa-github-v1';
 const DOCS = ['accounts','recurring','history','settings','ea'];
-const APP_VERSION = 'v03ce64e2m';
+const APP_VERSION = 'v03ce64e2n';
 
 const ghCfg = () => { try { return JSON.parse(localStorage.getItem(GH_KEY)||'null'); } catch(e){ return null; } };
 const setGhCfg = c => { try { if (c) localStorage.setItem(GH_KEY, JSON.stringify(c)); else localStorage.removeItem(GH_KEY); } catch(e){} };
@@ -800,8 +800,8 @@ function cashOutlook(pr){
   const bw = Math.min(28, gw*(narrow?0.5:0.56));
   weeks.forEach((w,i)=>{ const x0 = xc(i)-bw/2; const top = Math.min(yn(w.net), y0), h = Math.abs(yn(w.net)-y0); const col = w.past ? 'var(--ink-3)' : w.net>=0 ? 'var(--good)' : 'var(--bad)';
     s += `<rect x="${x0.toFixed(1)}" y="${top.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1,h).toFixed(1)}" rx="3" fill="${col}" opacity="${w.past?0.45:0.9}"/>`;
-    if ((gw >= 40 || narrow) && Math.abs(w.net) > nmax*0.06) s += `<text x="${xc(i)}" y="${w.net>=0 ? top-4 : top+h+12}" text-anchor="middle" style="fill:${w.net>=0?'var(--good)':'var(--bad)'};font-weight:700;font-size:${narrow?11:11.5}px">${fmtK(w.net)}</text>`;
-    if (gw >= 44 || narrow || i%2===0) s += `<text x="${xc(i)}" y="${H-8}" text-anchor="middle" style="font-size:${narrow?10.5:12}px${w.current?';fill:var(--ink);font-weight:700':''}">${fmtDate(w.start)}</text>`;
+    if ((gw >= 40 || narrow) && Math.abs(w.net) > nmax*0.06) { const inside = w.net>=0 ? top-3 < T+H1+GAP+8 : top+h+10 > H-B-3; const ly = inside ? (w.net>=0 ? top+11 : top+h-4) : (w.net>=0 ? top-3 : top+h+10); s += `<text x="${xc(i)}" y="${ly.toFixed(1)}" text-anchor="middle" style="fill:${inside?'#fff':w.net>=0?'var(--good)':'var(--bad)'};font-weight:600;font-size:${narrow?10:9.5}px">${fmtK(w.net)}</text>`; }
+    if (gw >= 44 || narrow || i%2===0) s += `<text x="${xc(i)}" y="${H-8}" text-anchor="middle" style="font-size:${narrow?10:11}px${w.current?';fill:var(--ink);font-weight:700':''}">${fmtDate(w.start)}</text>`;
     const tip = `<b>Week of ${fmtDate(w.start)}${w.past?' · actual':w.current?' · this week':''}</b>${fmt(w.balance)} at week end<div class=r><span>In</span><span>${fmt(w.inflow)}</span></div><div class=r><span>Out</span><span>${fmt(w.outflow)}</span></div><div class=r><span>Net</span><span>${fmtS(w.net)}</span></div>`;
     s += `<rect class="hit" x="${L+gw*i}" y="${T}" width="${gw}" height="${H-T-B}" data-tip="${esc(tip)}" data-act="weekDetail" data-i="${w.i}" style="cursor:pointer"/>`; });
   s += '</svg>'; return s;
