@@ -387,7 +387,7 @@ let syncMode = 'local';
 const LS_KEY = 'cassa-ledger-v2';
 const GH_KEY = 'cassa-github-v1';
 const DOCS = ['accounts','recurring','history','settings','ea'];
-const APP_VERSION = 'v03ce64e2l';
+const APP_VERSION = 'v03ce64e2m';
 
 const ghCfg = () => { try { return JSON.parse(localStorage.getItem(GH_KEY)||'null'); } catch(e){ return null; } };
 const setGhCfg = c => { try { if (c) localStorage.setItem(GH_KEY, JSON.stringify(c)); else localStorage.removeItem(GH_KEY); } catch(e){} };
@@ -777,18 +777,19 @@ const monthlyEq = r => { const a=+r.amount||0; return {weekly:a*52/12, biweekly:
 function nextDue(r){ const t = today(); const occ = occurrences(r, t, addDays(t, 400)); return occ.length ? iso(occ[0]) : null; }
 
 function cashOutlook(pr){
-  const weeks = pr.weeks; if (!weeks.length) return '<div class="empty">Nothing to chart yet</div>';
-  const W = chartW(), L = 56, R = 16, T = 18, H1 = 190, GAP = 34, H2 = 110, B = 26; const H = T + H1 + GAP + H2 + B; const pw = W-L-R;
+  const W = chartW(); const narrow = W < 600;
+  const weeks = narrow ? pr.weeks.filter(w=>!w.past).slice(0, 8) : pr.weeks; if (!weeks.length) return '<div class="empty">Nothing to chart yet</div>';
+  const L = narrow ? 44 : 56, R = narrow ? 10 : 16, T = 18, H1 = narrow ? 150 : 190, GAP = 34, H2 = narrow ? 120 : 110, B = 26; const H = T + H1 + GAP + H2 + B; const pw = W-L-R;
   const n = weeks.length; const gw = pw/n; const xc = i => L + gw*(i+0.5);
-  const start = pr.opening ? pr.opening.amount : pr.startBalance;
+  const start = weeks[0].balance - weeks[0].net;   // balance just before the first week shown
   const bals = weeks.map(w=>w.balance); const lo0 = Math.min(0, start, ...bals), hi0 = Math.max(start, ...bals); const pad = (hi0-lo0)*0.15 || 1000;
   const ticks = niceTicks(lo0 < 0 ? lo0 - pad : 0, hi0 + pad, 4); const lo = ticks[0], hi = ticks[ticks.length-1]; const y = v => T + H1 - ((v-lo)/(hi-lo))*H1;
   const nets = weeks.map(w=>w.net); const nmax = Math.max(1, ...nets.map(Math.abs)); const y0 = T + H1 + GAP + H2/2; const yn = v => y0 - (v/nmax)*(H2/2);
-  const low = pr.low; const curI = pr.currentIndex;
+  const low = pr.low; const curI = weeks.indexOf(pr.weeks[pr.currentIndex]);
   let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Projected cash balance and weekly net, next ${n} weeks">`;
   s += '<g class="grid">' + ticks.map(v=>`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"${v===0?' style="stroke:var(--axis)"':''}/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${fmtK(v)}</text>`).join('') + '</g>';
   // today marker
-  if (curI < n){ const xt = L + gw*curI; s += `<rect x="${L}" y="${T}" width="${Math.max(0,xt-L)}" height="${H1}" fill="var(--surface-2)" opacity="0.55"/><line x1="${xt}" x2="${xt}" y1="${T-4}" y2="${T+H1}" stroke="var(--axis)" stroke-dasharray="3 3"/><text x="${xt+4}" y="${T+10}" style="fill:var(--ink-3);font-size:11px">today</text>`; }
+  if (curI >= 0 && curI < n){ const xt = L + gw*curI; s += `<rect x="${L}" y="${T}" width="${Math.max(0,xt-L)}" height="${H1}" fill="var(--surface-2)" opacity="0.55"/><line x1="${xt}" x2="${xt}" y1="${T-4}" y2="${T+H1}" stroke="var(--axis)" stroke-dasharray="3 3"/><text x="${xt+4}" y="${T+10}" style="fill:var(--ink-3);font-size:11px">today</text>`; }
   const pts = [[L, y(start)]].concat(weeks.map((w,i)=>[xc(i)+gw/2, y(w.balance)]));
   const path = pts.map((p,i)=>`${i?'L':'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
   s += `<path d="${path} L${pts[pts.length-1][0].toFixed(1)},${y(lo)} L${L},${y(lo)} Z" fill="var(--bal)" opacity="0.10"/><path d="${path}" fill="none" stroke="var(--bal)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;
@@ -796,11 +797,11 @@ function cashOutlook(pr){
   const last = weeks[n-1]; s += `<circle cx="${xc(n-1)+gw/2}" cy="${y(last.balance)}" r="4.5" fill="var(--bal)" stroke="var(--surface)" stroke-width="2"/><text x="${xc(n-1)+gw/2}" y="${y(last.balance)-10}" text-anchor="end" style="fill:var(--ink);font-weight:600;font-size:12px">${fmtK(last.balance)}</text>`;
   // weekly net pane
   s += `<text x="${L}" y="${T+H1+GAP-10}" style="fill:var(--ink-2);font-size:11px;font-weight:600;letter-spacing:.04em">WEEKLY NET</text><line x1="${L}" x2="${W-R}" y1="${y0}" y2="${y0}" style="stroke:var(--axis)"/>`;
-  const bw = Math.min(28, gw*0.56);
+  const bw = Math.min(28, gw*(narrow?0.5:0.56));
   weeks.forEach((w,i)=>{ const x0 = xc(i)-bw/2; const top = Math.min(yn(w.net), y0), h = Math.abs(yn(w.net)-y0); const col = w.past ? 'var(--ink-3)' : w.net>=0 ? 'var(--good)' : 'var(--bad)';
     s += `<rect x="${x0.toFixed(1)}" y="${top.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1,h).toFixed(1)}" rx="3" fill="${col}" opacity="${w.past?0.45:0.9}"/>`;
-    if (gw >= 40 && Math.abs(w.net) > nmax*0.08) s += `<text x="${xc(i)}" y="${w.net>=0 ? top-4 : top+h+12}" text-anchor="middle" style="fill:var(--ink-2);font-size:10.5px">${fmtK(w.net)}</text>`;
-    if (gw >= 44 || i%2===0) s += `<text x="${xc(i)}" y="${H-8}" text-anchor="middle"${w.current?' style="fill:var(--ink);font-weight:700"':''}>${fmtDate(w.start)}</text>`;
+    if ((gw >= 40 || narrow) && Math.abs(w.net) > nmax*0.06) s += `<text x="${xc(i)}" y="${w.net>=0 ? top-4 : top+h+12}" text-anchor="middle" style="fill:${w.net>=0?'var(--good)':'var(--bad)'};font-weight:700;font-size:${narrow?11:11.5}px">${fmtK(w.net)}</text>`;
+    if (gw >= 44 || narrow || i%2===0) s += `<text x="${xc(i)}" y="${H-8}" text-anchor="middle" style="font-size:${narrow?10.5:12}px${w.current?';fill:var(--ink);font-weight:700':''}">${fmtDate(w.start)}</text>`;
     const tip = `<b>Week of ${fmtDate(w.start)}${w.past?' · actual':w.current?' · this week':''}</b>${fmt(w.balance)} at week end<div class=r><span>In</span><span>${fmt(w.inflow)}</span></div><div class=r><span>Out</span><span>${fmt(w.outflow)}</span></div><div class=r><span>Net</span><span>${fmtS(w.net)}</span></div>`;
     s += `<rect class="hit" x="${L+gw*i}" y="${T}" width="${gw}" height="${H-T-B}" data-tip="${esc(tip)}" data-act="weekDetail" data-i="${w.i}" style="cursor:pointer"/>`; });
   s += '</svg>'; return s;
@@ -827,7 +828,7 @@ function renderOverview(){
     ${kpiC(fmtMonth(mk).split(' ')[0]+' spending', fmt(mt.spend), `${deltaChip(mt.spend, pm.spend, true)}<span>vs ${fmtMonth(prevMonthKey).split(' ')[0]} · on pace for ${fmt(pace)}</span>`, 'var(--out)')}
     ${kpiC((state.settings.horizon||13)+'-week low', `<span class="${pr.low.balance<0?'neg':''}">${fmtS(pr.low.balance)}</span>`, `<span>${pr.low.start ? 'week of '+fmtDate(pr.low.start) : '—'}</span>`, pr.low.balance<0?'var(--bad)':'var(--warn)')}
   </div>
-  <div class="card" style="margin-bottom:14px"><div class="card-head"><h3>Cash outlook · next ${state.settings.horizon||13} weeks</h3><div class="legend"><span><i class="line" style="background:var(--bal)"></i>Balance at week end</span><span><i style="background:var(--good)"></i>Net in</span><span><i style="background:var(--bad)"></i>Net out</span><span class="muted">tap a week for details</span></div></div>
+  <div class="card" style="margin-bottom:14px"><div class="card-head"><h3>Cash outlook · next ${chartW()<600 ? Math.min(8, state.settings.horizon||13) : (state.settings.horizon||13)} weeks</h3><div class="legend"><span><i class="line" style="background:var(--bal)"></i>Balance at week end</span><span><i style="background:var(--good)"></i>Net in</span><span><i style="background:var(--bad)"></i>Net out</span><span class="muted">tap a week for details</span></div></div>
     <div class="bs-tot" style="grid-template-columns:repeat(3,1fr);margin-bottom:6px"><div><span>Planned in</span><b class="num pos">${fmt(futIn)}</b></div><div><span>Planned out</span><b class="num" style="color:var(--out)">${fmt(futOut)}</b></div><div><span>End of horizon</span><b class="num ${pr.weeks.length&&pr.weeks[pr.weeks.length-1].balance<0?'neg':''}">${pr.weeks.length?fmtS(pr.weeks[pr.weeks.length-1].balance):'—'}</b></div></div>
     <div class="chart">${cashOutlook(pr)}</div></div>
   <div class="grid two" style="margin-bottom:14px">
